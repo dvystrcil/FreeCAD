@@ -74,3 +74,6 @@ tsupdate_stdout.log
 # pixi environments
 *.egg-info
 .pixi
+
+# local dev helper scripts (not part of the FreeCAD project — never push)
+/helpers/

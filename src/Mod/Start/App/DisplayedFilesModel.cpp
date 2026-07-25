@@ -110,6 +110,8 @@ QVariant DisplayedFilesModel::data(const QModelIndex& index, int role) const
             }
             break;
         }
+        case DisplayedFilesModelRoles::isPinned:
+            return mapEntry.contains(roleAsType) && mapEntry.at(roleAsType) == "1";
         default:
             break;
     }
@@ -138,6 +140,31 @@ QVariant DisplayedFilesModel::data(const QModelIndex& index, int role) const
             break;
     }
     return {};
+}
+
+bool DisplayedFilesModel::setData(const QModelIndex& index, const QVariant& value, int role)
+{
+    // Only isPinned is mutable from the UI today; everything else is derived from the file
+    // itself and can't be edited in place.
+    if (static_cast<DisplayedFilesModelRoles>(role) != DisplayedFilesModelRoles::isPinned) {
+        return false;
+    }
+
+    QMutexLocker locker(&_mutex);
+    const int row = index.row();
+    if (row < 0 || row >= static_cast<int>(_fileInfoCache.size())) {
+        return false;
+    }
+    _fileInfoCache[row][DisplayedFilesModelRoles::isPinned] = value.toBool() ? "1" : "0";
+    locker.unlock();
+
+    Q_EMIT(dataChanged(index, index, {role}));
+    return true;
+}
+
+Qt::ItemFlags DisplayedFilesModel::flags(const QModelIndex& index) const
+{
+    return QAbstractListModel::flags(index) | Qt::ItemIsEditable;
 }
 
 void DisplayedFilesModel::addFile(const QString& filePath)
@@ -205,6 +232,7 @@ QHash<int, QByteArray> DisplayedFilesModel::roleNames() const
         std::make_pair(static_cast<int>(DisplayedFilesModelRoles::creationTime), "creationTime"),
         std::make_pair(static_cast<int>(DisplayedFilesModelRoles::description), "description"),
         std::make_pair(static_cast<int>(DisplayedFilesModelRoles::image), "image"),
+        std::make_pair(static_cast<int>(DisplayedFilesModelRoles::isPinned), "isPinned"),
         std::make_pair(static_cast<int>(DisplayedFilesModelRoles::license), "license"),
         std::make_pair(static_cast<int>(DisplayedFilesModelRoles::modifiedTime), "modifiedTime"),
         std::make_pair(static_cast<int>(DisplayedFilesModelRoles::path), "path"),

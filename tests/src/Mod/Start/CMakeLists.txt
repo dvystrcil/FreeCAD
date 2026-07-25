@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
 add_subdirectory(App)
+add_subdirectory(Gui)
 
 target_include_directories(Start_tests_run PUBLIC
     ${Python3_INCLUDE_DIRS}

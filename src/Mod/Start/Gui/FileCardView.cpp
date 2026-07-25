@@ -23,8 +23,11 @@
 
 #include "FileCardView.h"
 
+#include <QMouseEvent>
+
 #include <App/Application.h>
 #include "../App/DisplayedFilesModel.h"
+#include "FileCardDelegate.h"
 #include <algorithm>
 
 namespace StartGui
@@ -68,6 +71,28 @@ int FileCardView::heightForWidth(int width) const
     int neededHeight = numRows * cardSize.height();
     constexpr int extra = 4;  // avoid tiny scrollbars
     return neededHeight + m_cardSpacing * (numRows - 1) + 2 * m_cardSpacing + extra;
+}
+
+void FileCardView::mousePressEvent(QMouseEvent* event)
+{
+    const QModelIndex index = indexAt(event->pos());
+    auto* delegate = dynamic_cast<FileCardDelegate*>(itemDelegateForIndex(index));
+    if (index.isValid() && delegate) {
+        QStyleOptionViewItem option;
+        initViewItemOption(&option);
+        option.rect = visualRect(index);
+        if (delegate->pinIconRect(option).contains(event->pos())) {
+            const bool currentlyPinned =
+                index.data(static_cast<int>(Start::DisplayedFilesModelRoles::isPinned)).toBool();
+            model()->setData(
+                index,
+                !currentlyPinned,
+                static_cast<int>(Start::DisplayedFilesModelRoles::isPinned)
+            );
+            return;  // consumed — don't let QListView turn this into a selection/click
+        }
+    }
+    QListView::mousePressEvent(event);
 }
 
 QSize FileCardView::sizeHint() const

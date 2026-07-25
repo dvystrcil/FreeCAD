@@ -2,6 +2,7 @@
 
 add_executable(Start_tests_run
         FileUtilities.cpp
+        RecentFilesModel.cpp
         ThumbnailSource.cpp
 )
 

@@ -45,6 +45,12 @@ public:
 
     QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override;
 
+    /// Bottom-right hit/paint region for the pin toggle, in the same coordinate space as
+    /// option.rect. Public so FileCardView can hit-test against it in mousePressEvent() —
+    /// clicks there must be consumed before QAbstractItemView's own click handling turns them
+    /// into file-open activation.
+    QRect pinIconRect(const QStyleOptionViewItem& option) const;
+
 protected:
     QPixmap generateThumbnail(const QString& path) const;
 
@@ -55,6 +61,7 @@ private:
     Base::Reference<ParameterGrp> _parameterGroup;
     const int margin = 11;
     const int textspacing = 2;
+    const int pinIconSize = 16;
     QPushButton styleButton;
 
     static QCache<QString, QPixmap> _thumbnailCache;  // cache key structure: "path:modtime:size"
