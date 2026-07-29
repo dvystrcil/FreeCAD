@@ -24,6 +24,7 @@
 #pragma once
 
 #include <QAbstractListModel>
+#include <QStringList>
 #include <Base/Parameter.h>
 
 #include "DisplayedFilesModel.h"
@@ -43,8 +44,23 @@ public:
     void loadRecentFiles();
     void recentFileAdded(const QString& filename);
 
+    /// Persists DisplayedFilesModelRoles::isPinned to
+    /// BaseApp/Preferences/Mod/Start/Pinned* on top of the base class's in-memory update, so a
+    /// pin survives both a restart and the next loadRecentFiles() refresh (which otherwise
+    /// clears and rebuilds the whole model from the MRU list alone).
+    bool setData(const QModelIndex& index, const QVariant& value, int role = Qt::EditRole) override;
+
 private:
+    /// Pinned paths, independent of whatever's currently in the shared MRU list — this is what
+    /// lets a pinned file keep showing here even after it's aged out of MRU0..MRUn via other
+    /// files being opened elsewhere (e.g. the classic File menu shares that same MRU list).
+    QStringList loadPinnedPaths() const;
+    void savePinnedPaths(const QStringList& paths) const;
+
     Base::Reference<ParameterGrp> _parameterGroup;
+    /// Suppresses the preference write-back in setData() while loadRecentFiles() is
+    /// re-applying already-persisted pin state — that's a load, not a user edit.
+    bool _loadingPinned = false;
 };
 
 }  // namespace Start

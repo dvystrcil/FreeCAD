@@ -43,7 +43,8 @@ enum class DisplayedFilesModelRoles
     description,
     company,
     license,
-    path
+    path,
+    isPinned
 };
 
 using FileStats = std::map<DisplayedFilesModelRoles, std::string>;
@@ -60,6 +61,11 @@ public:
     int rowCount(const QModelIndex& parent = QModelIndex()) const override;
 
     QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
+
+    /// Only supports DisplayedFilesModelRoles::isPinned; all other roles are read-only.
+    bool setData(const QModelIndex& index, const QVariant& value, int role = Qt::EditRole) override;
+
+    Qt::ItemFlags flags(const QModelIndex& index) const override;
 
     void addFile(const QString& filePath);
 

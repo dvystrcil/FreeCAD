@@ -271,11 +271,12 @@ void StartView::configureRecentFilesListWidget(QListView* recentFilesListWidget,
     recentFilesListWidget->setModel(&_recentFilesModel);
     configureFileCardWidget(recentFilesListWidget);
 
-    auto recentFilesGroup = App::GetApplication().GetParameterGroupByPath(
-        "User parameter:BaseApp/Preferences/RecentFiles"
-    );
-    auto numRecentFiles {recentFilesGroup->GetInt("RecentFiles", 0)};
-    if (numRecentFiles == 0) {
+    // Was keyed on the raw RecentFiles preference count, which only reflects the shared MRU
+    // list — a pinned file that's aged out of MRU (RecentFiles == 0) would still be a real row
+    // in the model, but this would hide the whole section anyway. rowCount() is the actual
+    // source of truth for "is there anything to show" now that pinned files persist
+    // independently of MRU.
+    if (_recentFilesModel.rowCount() == 0) {
         recentFilesListWidget->hide();
         recentFilesLabel->hide();
     }

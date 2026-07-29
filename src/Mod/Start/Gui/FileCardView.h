@@ -25,6 +25,8 @@
 
 #include <QListView>
 
+class QMouseEvent;
+
 namespace StartGui
 {
 
@@ -38,6 +40,13 @@ public:
     int heightForWidth(int width) const override;
 
     QSize sizeHint() const override;
+
+protected:
+    /// Intercepts clicks on a card's pin toggle before QListView's own click handling turns
+    /// them into file-open activation (see StartView's connection of clicked() to
+    /// fileCardSelected()). Anything outside the pin region falls through to the base class
+    /// unchanged.
+    void mousePressEvent(QMouseEvent* event) override;
 
 private:
     int m_cardSpacing;

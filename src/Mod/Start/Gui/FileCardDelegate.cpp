@@ -137,7 +137,31 @@ void FileCardDelegate::paint(
     painter->drawPixmap(pixmapRect.topLeft(), scaledPixmap);
     painter->drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter, elidedName);
     painter->drawText(sizeRect, Qt::AlignLeft | Qt::AlignTop, size);
+
+    // Step 6: Pin toggle, lower-right corner
+    const bool pinned = index.data(static_cast<int>(DisplayedFilesModelRoles::isPinned)).toBool();
+    const QRect pinRect = pinIconRect(option);
+    painter->setRenderHint(QPainter::Antialiasing);
+    painter->setPen(QPen(option.palette.color(QPalette::WindowText), 1));
+    if (pinned) {
+        painter->setBrush(option.palette.highlight());
+    }
+    else {
+        painter->setBrush(Qt::NoBrush);
+    }
+    painter->drawEllipse(pinRect);
+
     painter->restore();
+}
+
+QRect FileCardDelegate::pinIconRect(const QStyleOptionViewItem& option) const
+{
+    return {
+        option.rect.right() - margin - pinIconSize,
+        option.rect.bottom() - margin - pinIconSize,
+        pinIconSize,
+        pinIconSize
+    };
 }
 
 
